@@ -84,11 +84,11 @@ export default function CodeEditor({ question, onPassChange, disabled = false })
         rows={Math.max(6, Math.min(12, code.split('\n').length + 1))}
       />
       <div className="editor-actions">
-        <button className="code-run-button" type="button" onClick={run} disabled={disabled || running} aria-busy={running}>
+        <button className={feedback?.passed ? "code-run-button secondary" : "code-run-button"} type="button" onClick={run} disabled={disabled || running} aria-busy={running}>
           {running ? 'Running…' : 'Run code'}
         </button>
         {question.hint && <button className="code-hint-button" type="button" onClick={() => setShowHint(value => !value)} aria-expanded={showHint} aria-controls={hintId}>
-          {showHint ? 'Hide hint' : 'Need a hint?'}
+          {showHint ? 'Hide hint' : 'Show hint'}
         </button>}
       </div>
       {showHint && <p className="code-hint" id={hintId}>{question.hint}</p>}
@@ -97,11 +97,11 @@ export default function CodeEditor({ question, onPassChange, disabled = false })
         {feedback?.error && <p className="editor-error" role="alert">{feedback.error}</p>}
         {feedback?.results?.length > 0 && (
           <div className="test-results">
-            <p className="test-summary">{feedback.passed ? 'All tests passed. You can check your answer.' : 'Keep going — check the test results below.'}</p>
+            <p className="test-summary">{feedback.passed ? 'All tests passed. You can check your answer.' : 'Check which tests failed, then edit and run again.'}</p>
             <ul>
               {feedback.results.map((result, index) => (
                 <li className={`test-result ${result.passed ? 'test-pass' : 'test-fail'}`} key={index}>
-                  <strong>{result.passed ? '✓ Passed' : '✕ Try again'} · Test {index + 1}</strong>
+                  <strong>{result.passed ? 'Passed' : 'Failed'} · Test {index + 1}</strong>
                   <code translate="no">{question.functionName}({question.tests[index].args.map(display).join(', ')})</code>
                   <span>Expected: <code translate="no">{display(result.expected)}</code></span>
                   {result.error ? <span className="editor-error">{result.error}</span> : <span>Actual: <code translate="no">{display(result.actual)}</code></span>}

@@ -4,7 +4,9 @@ A mobile-first coding app with JavaScript, Python, Java, and C++ paths, beginner
 
 **[Open the live app](https://looplane-jogger.vercel.app/)** · **[Privacy policy](https://looplane-jogger.vercel.app/privacy)**
 
-![LoopLane dashboard with the Python learning path, language selector, and shared progress panels](docs/screenshots/home-desktop.jpg)
+| Home | Lesson | Results |
+| --- | --- | --- |
+| ![Notebook learning path](docs/screenshots/home.jpg) | ![Correct answer highlighted in a code lesson](docs/screenshots/lesson.jpg) | ![Lesson results and an earned sticker](docs/screenshots/results.jpg) |
 
 ## Overview
 
@@ -20,10 +22,14 @@ The curriculum includes **4 languages, 26 units, 125 lessons, and 627 questions*
 - **Practice and recovery:** five hearts with timed regeneration, perfect-run bonuses, mistake review, and streak freezes.
 - **Local-first learning:** guest progress is saved on the device; optional Supabase accounts add email/Google sign-in and cloud sync with retry behavior.
 - **Offline support:** installable PWA with cached app files, curriculum, and feedback sounds after an initial online load.
-- **Original interface:** a responsive midnight-plum design (`#19172e`), learning companions Aria, Leo, Yuki, and Dr. Maya, keyboard focus states, and reduced-motion support.
+- **Original interface:** an illustrated programmer’s notebook with keyboard focus states and reduced-motion support.
 - **Sharing previews:** Open Graph and Twitter metadata with an original 1200×630 preview image and accurate curriculum details.
 - **Question feedback:** “Report a problem” opens an editable email draft with the lesson and question identifiers; you review it before sending.
 - **Privacy-aware traffic counts:** Vercel Web Analytics' free tier provides aggregate production page views. The integration honors Do Not Track and Global Privacy Control, removes URL query strings and fragments, and sends no learner code, answers, account details, or progress.
+
+## Design
+
+The lesson path traces a loop through a programmer’s notebook. Pencilled counters mark each step, completed lessons earn stickers, and answers get a highlighter stroke or red-pen correction. The Animations setting under Progress follows the system by default. Reduced motion keeps short marks and fades.
 
 ## Curriculum
 
@@ -54,7 +60,7 @@ The new languages use guided code reading, output prediction, fill-in-the-blank,
 | Frontend | React, JavaScript / JSX |
 | Build tooling | Vite |
 | Styling | Tailwind CSS and custom CSS |
-| Animation | Framer Motion |
+| Animation | CSS, SVG and Framer Motion |
 | Optional authentication and database | Supabase |
 | Offline support | vite-plugin-pwa / Workbox |
 | Hosting | Vercel |
@@ -85,6 +91,7 @@ Open the local URL printed by Vite. **Guest mode works without Supabase credenti
 | Command | Purpose |
 | --- | --- |
 | npm run dev | Start the development server |
+| npm run lint | Check source and tests with Oxlint |
 | npm test | Run the automated tests |
 | npm run build | Generate the production app in dist |
 | npm run preview | Preview the production build locally |

@@ -121,15 +121,14 @@ export default function AccountDialog({ onClose, session, syncStatus, signOut, o
     <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" ref={panelRef}>
         <button type="button" className="modal-close" aria-label="Close account dialog" onClick={onClose}>×</button>
-        <span className="eyebrow">Your next chapter</span>
-        <h2 id="account-title">{showAccount ? 'Your Looplane account' : mode === 'reset' ? 'Reset your password' : 'Take your progress with you.'}</h2>
+        <h2 id="account-title">{showAccount ? 'Your Looplane account' : mode === 'reset' ? 'Reset your password' : 'Save your progress'}</h2>
         {offlineReady && <p className="offline-note account-offline-note" role="status">Lessons are ready offline</p>}
         {showAccount ? (
           <>
             <p>Signed in as <strong>{session.user.email || 'your Google account'}</strong>.</p>
             <p className="account-sync" role="status">{syncLabels[syncStatus] || syncLabels.pending}</p>
             <p className="muted">Signing out keeps this device’s progress. Another account loads its own progress.</p>
-            <button type="button" className="button secondary" disabled={busy} onClick={leaveAccount}>{busy ? 'Signing out…' : 'Sign out'}</button>
+            <button type="button" className="button" disabled={busy} onClick={leaveAccount}>{busy ? 'Signing out…' : 'Sign out'}</button>
           </>
         ) : !authConfigured ? (
           <>
@@ -139,21 +138,21 @@ export default function AccountDialog({ onClose, session, syncStatus, signOut, o
           </>
         ) : (
           <>
-            <p>{mode === 'reset' ? 'Enter your account email to request a password reset link.' : 'Save your streak and pick up where you left off on another device.'}</p>
+            <p>{mode === 'reset' ? 'Enter your account email to request a password reset link.' : 'Keep your place when you switch devices.'}</p>
             {mode !== 'reset' && <div className="account-tabs" role="group" aria-label="Account action">
               <button type="button" className={`button ${mode === 'signup' ? '' : 'secondary'}`} disabled={busy} aria-pressed={mode === 'signup'} onClick={() => switchMode('signup')}>Create account</button>
               <button type="button" className={`button ${mode === 'signin' ? '' : 'secondary'}`} disabled={busy} aria-pressed={mode === 'signin'} onClick={() => switchMode('signin')}>Sign in</button>
             </div>}
             <form onSubmit={submit} className="account-form">
               <label className="field">Email
-                <input ref={emailRef} name="email" type="email" required autoComplete="email" maxLength={254} disabled={busy} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" />
+                <input ref={emailRef} name="email" type="email" spellCheck={false} required autoComplete="email" maxLength={254} disabled={busy} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" />
               </label>
               {mode !== 'reset' && <label className="field">Password
                 <input name="password" type="password" required minLength={mode === 'signup' ? 8 : 1} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} />
               </label>}
-              <button className="button" type="submit" disabled={busy}>{busy ? (mode === 'reset' ? 'Sending reset link…' : 'One moment…') : mode === 'reset' ? 'Send reset link' : mode === 'signup' ? 'Create my account' : 'Sign in'}</button>
+              <button className="button" type="submit" disabled={busy}>{busy ? (mode === 'reset' ? 'Sending reset link…' : 'Working…') : mode === 'reset' ? 'Send reset link' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
             </form>
-            {mode === 'signin' && <button type="button" className="button secondary" disabled={busy} onClick={() => switchMode('reset')}>Forgot password?</button>}
+            {mode === 'signin' && <button type="button" className="text-button" disabled={busy} onClick={() => switchMode('reset')}>Forgot password?</button>}
             {mode === 'reset' ? <button type="button" className="button secondary" disabled={busy} onClick={() => switchMode('signin')}>Back to sign in</button> : <>
               <div className="account-divider"><span>or</span></div>
               <button type="button" className="button secondary google-signin" disabled={busy} onClick={googleSignIn}><span aria-hidden="true">G</span> Continue with Google</button>
@@ -163,7 +162,7 @@ export default function AccountDialog({ onClose, session, syncStatus, signOut, o
         {notice && <p className="account-notice" role="status">{notice}</p>}
         {error && <p className="account-error" role="alert">{error}</p>}
         <p className="account-support-links"><a href="/delete-account">Request account deletion</a></p>
-        <p className="account-privacy muted">Guest progress stays in this browser. Account progress is stored securely with Supabase. <a href="/privacy">Read our privacy notice</a>.</p>
+        <p className="account-privacy muted">Guest progress stays in this browser. Supabase stores synced progress. <a href="/privacy">Read our privacy notice</a>.</p>
       </section>
     </div>
   );

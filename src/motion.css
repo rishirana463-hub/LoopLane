@@ -1,0 +1,625 @@
+/* Motion leaves each element at the pose defined in notebook.css. */
+.animation-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s);
+  min-height: var(--touch);
+}
+.animation-choice select {
+  min-height: var(--touch);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(-15% 105% -15% -5%);
+  }
+  to {
+    clip-path: inset(-15% -5%);
+  }
+}
+@keyframes mark {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+@keyframes ink-in {
+  from {
+    clip-path: polygon(-14% -12%, -12% -12%, -48% 112%, -50% 112%);
+  }
+  to {
+    clip-path: polygon(-14% -12%, 155% -12%, 115% 112%, -50% 112%);
+  }
+}
+
+/* Avoid a one-frame flash of finished ink before the first visibility callback. */
+[data-drawing] .path-row:not([data-ink]) :is(.lane, .scribble, .run) {
+  opacity: 0;
+}
+
+/* Short marks and fades are the default, including in reduced motion. */
+.path-heading,
+.unit:first-of-type .unit-heading,
+.progress-panel,
+.question-page,
+.modal,
+.feedback,
+.print-index,
+.stamp,
+.specimen,
+.level-celebration {
+  animation: appear var(--brief) var(--decelerate) backwards;
+}
+.specimen {
+  transform: rotate(-8deg);
+}
+[data-ink] :is(.guide, .direction, .run),
+.lesson-screen:has(.wrong) .lesson-hearts svg {
+  animation: appear var(--brief) var(--decelerate) backwards;
+}
+[data-ink] .nib,
+.pen-circle .nib,
+.autograph path {
+  stroke-dasharray: 1 1.1;
+  animation: draw var(--short-draw) var(--ink-flow) backwards;
+}
+[data-ink] .scribble,
+.scrap code,
+.wrong .feedback > div,
+.progress-panel progress {
+  animation: write var(--short-draw) var(--ink-flow) backwards;
+}
+[data-ink] strong:before,
+.lesson-screen:has(.correct) :is(.selected, .ordered-blocks):before,
+.registers :is(.present, .checked):before {
+  transform-origin: left;
+  animation: mark var(--short-draw) var(--ink-flow) backwards;
+}
+.registers .checked:before {
+  animation-name: mark-checked;
+}
+.lesson-screen:not(:has(.correct, .wrong)) .answer-option.selected {
+  background: var(--grain), var(--sheet);
+}
+.lesson-screen:not(:has(.correct, .wrong)) .answer-option.selected:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: var(--grain), var(--tint);
+  animation: ink-in var(--short-draw) var(--ink-flow) backwards;
+}
+.registers .filled {
+  border-color: transparent;
+}
+.registers .filled:after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: mark var(--short-draw) var(--ink-flow) backwards;
+}
+.ordered-blocks .code-chip {
+  animation: write var(--short-draw) var(--ink-flow) backwards;
+}
+
+/* A lifted paper edge springs back on release. */
+:root[data-motion='full'] {
+  :is(button:enabled, a:not(.skip-link), summary, .course-title, .lesson-node, .earned .sticker) {
+    transition: transform var(--bounce) var(--spring);
+  }
+  @media (hover: hover) {
+    button:enabled:not(.node-cluster):hover,
+    a.button:hover {
+      transform: translateY(-1.5px) scale(1.015);
+    }
+    .node-cluster:enabled:hover .lesson-node {
+      transform: rotate(-4deg) scale(1.05);
+    }
+    .node-cluster:hover .earned .sticker {
+      transform-origin: 14% 90%;
+      transform: perspective(180px) rotateY(-17deg) rotateX(8deg) translateY(-3px);
+    }
+  }
+  :is(button:enabled, a, summary, .course-title):active,
+  button:enabled:not(.node-cluster):hover:active,
+  a.button:hover:active {
+    transform: translateY(2px) scale(1.025, 0.92);
+    transition-duration: var(--press);
+    transition-timing-function: var(--ease-out);
+  }
+  .node-cluster:enabled:active .lesson-node {
+    transform: scale(0.91, 0.89);
+    transition-duration: var(--press);
+  }
+
+  /* Ink the visible run in sequence. A new notebook traces the first dotted loop. */
+  .path-heading,
+  .unit:first-of-type .unit-heading,
+  .progress-panel,
+  .modal {
+    animation: settle var(--bounce) var(--ease-out) backwards;
+  }
+  .unit:first-of-type .unit-heading {
+    animation-delay: var(--beat);
+  }
+  .progress-panel {
+    animation-delay: var(--fade);
+  }
+  [data-ink] {
+    --segment: calc(var(--draw) / var(--segments, 1));
+    --start: calc(var(--order, 0) * var(--segment));
+    --arrival: var(--fade);
+  }
+  [data-arrival] {
+    --arrival: calc(var(--draw) - var(--turn));
+    --lead-in: var(--draw);
+  }
+  [data-ink]:not(.done) {
+    --segment: var(--note);
+    --start: calc(var(--lead-in, 0ms) + var(--guide) * var(--note));
+  }
+  [data-ink].current:not([data-arrival]) {
+    --segment: var(--draw);
+  }
+  [data-ink].current:not([data-arrival]) ~ .locked {
+    --lead-in: calc(var(--draw) - var(--note));
+  }
+  [data-ink] :is(.nib, .guide) {
+    animation-duration: var(--segment);
+    animation-delay: var(--start);
+  }
+  [data-ink].done .guide {
+    animation: none;
+  }
+  [data-ink] .direction {
+    animation-delay: calc(var(--start) + var(--segment) * 0.83);
+  }
+  [data-ink] .counter {
+    animation: write var(--bounce) var(--counter-letters) var(--arrival) backwards;
+  }
+  [data-ink] .scribble {
+    animation: write var(--note) var(--note-letters) calc(var(--arrival) + var(--beat)) backwards;
+  }
+  [data-ink] strong:before {
+    animation-duration: var(--swipe);
+    animation-delay: var(--arrival);
+  }
+  [data-visible] .run {
+    animation: wobble var(--hovering) var(--sway) var(--draw) infinite;
+    transform-origin: 50% 60%;
+  }
+  [data-ink].current:not([data-unlock]) .lesson-node {
+    animation: ink-in var(--swipe) var(--ink-flow) var(--arrival) backwards;
+  }
+  [data-ink][data-unlock] .run {
+    animation:
+      ink-in var(--swipe) var(--ink-flow) var(--arrival) backwards,
+      wobble var(--hovering) var(--sway) var(--draw) infinite;
+    transform-origin: 50% 60%;
+  }
+  [data-ink][data-unlock]:not([data-visible]) .run {
+    animation-play-state: running, paused;
+  }
+  [data-ink][data-unlock] .lesson-node:before,
+  [data-ink][data-unlock] .lesson-node:after {
+    content: '';
+    position: absolute;
+    width: 53%;
+    height: 29%;
+    top: 35%;
+    left: -2%;
+    z-index: 1;
+    background: var(--grain), var(--marker);
+    clip-path: polygon(0 0, 97% 0, 87% 25%, 100% 44%, 90% 60%, 98% 81%, 93% 100%, 0 100%);
+    animation: rip var(--tear) var(--ink-flow) var(--arrival) both;
+    pointer-events: none;
+  }
+  [data-ink][data-unlock] .lesson-node:after {
+    left: 47%;
+    rotate: 180deg;
+  }
+}
+@keyframes wobble {
+  0%,
+  52%,
+  100% {
+    transform: rotate(0);
+  }
+  12% {
+    transform: rotate(-5deg) scale(1.034);
+  }
+  26% {
+    transform: rotate(3.5deg);
+  }
+  40% {
+    transform: rotate(-1.6deg);
+  }
+}
+@keyframes rip {
+  0% {
+    transform: rotate(-6deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-28%, -43%) rotate(-25deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-41%, -180%) rotate(-54deg);
+    opacity: 0;
+  }
+}
+
+/* Three pencil poses at 10 fps. Scroll timelines leave the layout thread alone. */
+:root[data-motion='full'] {
+  body {
+    background: var(--page-lines) center top var(--paper);
+    isolation: isolate;
+  }
+  body:after {
+    content: '';
+    position: fixed;
+    inset: -5px;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--grain);
+    animation: drift var(--drift) var(--sway) infinite alternate;
+  }
+  :is([data-visible], .lesson-loop) .sketch-bug {
+    animation: float-pencil var(--hovering) var(--sway) infinite alternate;
+  }
+  .peeking-bug path:last-child {
+    transform-origin: center;
+  }
+  :is([data-visible], .lesson-loop) .wings,
+  .peeking-bug path:last-child {
+    animation: boil var(--boil) var(--pencil-poses) infinite;
+  }
+  .peeking-bug {
+    transform-origin: center top;
+    animation: peek var(--hovering) var(--sway) infinite;
+  }
+  :is([data-visible], .lesson-loop) .scrap svg path {
+    stroke-dasharray: 1;
+    animation: retrace var(--retrace) var(--ink-flow) infinite;
+  }
+  .scrap code {
+    animation-duration: var(--bounce);
+    animation-timing-function: var(--code-letters);
+  }
+  .scrap code:nth-child(2) {
+    animation-delay: var(--fade);
+  }
+  .scrap code:nth-child(3) {
+    animation-delay: var(--bounce);
+  }
+  @supports (animation-timeline: view()) {
+    .unit-loop,
+    .lesson-loop {
+      animation: margin-scroll var(--even) both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(-3px, -3px);
+  }
+  to {
+    transform: translate(4px, 3px);
+  }
+}
+@keyframes boil {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  33% {
+    transform: translate(0.7px, -0.7px) rotate(2.2deg);
+  }
+  66% {
+    transform: translate(-0.7px, 0.4px) rotate(-2.3deg);
+  }
+}
+@keyframes peek {
+  0%,
+  55%,
+  100% {
+    transform: rotate(6deg);
+  }
+  72% {
+    transform: translateY(2px) rotate(-3deg);
+  }
+  88% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes float-pencil {
+  from {
+    transform: translateY(-3%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(4%) rotate(3deg);
+  }
+}
+@keyframes retrace {
+  0%,
+  62% {
+    stroke-dashoffset: 0;
+  }
+  78% {
+    stroke-dashoffset: -1;
+  }
+  100% {
+    stroke-dashoffset: -2;
+  }
+}
+@keyframes margin-scroll {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}
+
+/* The grade lands first. The explanation follows the mark. */
+:root[data-motion='full'] {
+  .question-page.turning {
+    transform-origin: left center;
+    animation: page-turn var(--turn) var(--ease-out) backwards;
+  }
+  .lesson-screen:has(.correct) :is(.selected, .ordered-blocks):before {
+    animation-duration: var(--swipe);
+  }
+  .registers .checked:before {
+    animation-duration: var(--bounce);
+  }
+  .lesson-screen:has(.wrong) :is(.selected, .ordered-blocks) {
+    animation: shake var(--tear) var(--decelerate);
+  }
+  .lesson-screen:has(.wrong) .lesson-hearts svg,
+  .out-art svg {
+    animation: crumple var(--swipe) var(--ink-flow);
+  }
+  .lesson-screen:has(.wrong) .lesson-hearts svg {
+    animation-delay: var(--tear);
+  }
+  .pen-circle .nib {
+    animation-duration: var(--swipe);
+    animation-delay: var(--beat);
+  }
+  .feedback {
+    animation-duration: var(--fade);
+  }
+  .test-summary,
+  .editor-error {
+    animation: write var(--swipe) var(--ink-flow) backwards;
+  }
+  .lesson-screen:has(.correct) .feedback strong {
+    position: relative;
+    isolation: isolate;
+  }
+  .lesson-screen:has(.editor-panel) .correct .feedback strong:before {
+    content: '';
+    position: absolute;
+    inset: 15% -5%;
+    z-index: -1;
+    background: var(--aqua);
+    transform-origin: left;
+    animation: highlight-code var(--note) var(--ink-flow) both;
+  }
+  .feedback-icon {
+    animation: check-in var(--bounce) var(--spring) var(--swipe) backwards;
+  }
+  .wrong .feedback > div {
+    animation: write var(--note) var(--fix-letters) var(--turn) backwards;
+  }
+  .correct .feedback p {
+    animation: write var(--note) var(--ink-flow) var(--bounce) backwards;
+  }
+}
+@keyframes highlight-code {
+  from {
+    transform: scaleX(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes page-turn {
+  0% {
+    transform: perspective(960px) rotateY(-24deg) translateX(4%);
+    opacity: 0.16;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(960px) rotateY(0);
+  }
+}
+@keyframes mark-checked {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes shake {
+  18%,
+  55% {
+    transform: translateX(-4px);
+  }
+  38% {
+    transform: translateX(4px);
+  }
+  76% {
+    transform: translateX(2px);
+  }
+}
+@keyframes crumple {
+  24% {
+    transform: rotate(-19deg) scale(1.2, 0.78);
+  }
+  50% {
+    transform: rotate(21deg) skewX(18deg) scale(0.32, 0.48);
+    opacity: 0.24;
+  }
+  76% {
+    transform: rotate(-6deg) scale(0.91, 1.12);
+  }
+}
+@keyframes check-in {
+  from {
+    transform: scale(0.45) rotate(-24deg);
+    opacity: 0;
+  }
+}
+
+/* Drop and trace, then count, then stamp and scatter. */
+.xp-count {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+.xp-final {
+  opacity: 0;
+}
+.xp-reel {
+  position: absolute;
+  inset: 0;
+  text-align: right;
+  animation: count-up var(--count) steps(var(--steps), end) var(--drop) both;
+}
+.xp-reel span {
+  display: block;
+  height: 100%;
+}
+.paper-bits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.paper-bits i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.42rem;
+  height: 0.75rem;
+  background: var(--yellow);
+  animation: scatter var(--scatter) var(--ink-flow) var(--impact) both;
+}
+.paper-bits i:nth-child(even) {
+  background: var(--red-pencil);
+}
+.paper-bits i:nth-child(3n) {
+  background: var(--accent);
+}
+:root[data-motion='full'] {
+  .result-screen:has(.print) {
+    animation: stamp-shock var(--fade) var(--decelerate) var(--impact);
+  }
+  .autograph path {
+    animation-duration: var(--impact);
+  }
+  .specimen {
+    animation: sticker-drop var(--drop) var(--decelerate) backwards;
+  }
+  .stamp {
+    animation: slam var(--bounce) var(--even) calc(var(--impact) - var(--fade)) backwards;
+  }
+  .level-celebration {
+    animation: settle var(--turn) var(--soft-spring) var(--draw) backwards;
+  }
+}
+@keyframes count-up {
+  to {
+    transform: translateY(calc(-100% * var(--steps)));
+  }
+}
+@keyframes sticker-drop {
+  from {
+    transform: translateY(-64%) rotate(19deg) scale(1.16);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  54% {
+    transform: translateY(6%) rotate(-12deg) scale(1.05, 0.9);
+  }
+  75% {
+    transform: translateY(-6%) rotate(-6deg) scale(0.98, 1.04);
+  }
+  91% {
+    transform: translateY(2%) rotate(-9deg);
+  }
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: rotate(10deg) scale(2.25);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.88);
+  }
+  70% {
+    transform: rotate(-8deg) scale(1.07);
+  }
+}
+@keyframes stamp-shock {
+  20% {
+    transform: translate(1px, 3px);
+  }
+  48% {
+    transform: translate(-1px, -2px);
+  }
+  73% {
+    transform: translateY(1px);
+  }
+}
+@keyframes scatter {
+  from {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-2rem);
+  }
+  34% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(3rem) rotate(var(--angle)) translateY(calc(-6rem - 1.4rem * var(--distance)))
+      rotate(275deg);
+  }
+}
