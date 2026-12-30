@@ -3,7 +3,6 @@ import { registerSW } from 'virtual:pwa-register';
 
 let deferredPrompt = null;
 let registrationStarted = false;
-let updateServiceWorker = null;
 let removeListeners = null;
 const subscribers = new Set();
 const status = { canInstall: false, offlineReady: false, needRefresh: false, error: null };
@@ -39,13 +38,12 @@ function startRegistration() {
   };
   if (!('serviceWorker' in navigator)) return;
   try {
-    updateServiceWorker = registerSW({
+    registerSW({
       immediate: true,
       onOfflineReady() { publish({ offlineReady: true, error: null }); },
-      onNeedRefresh() { publish({ needRefresh: true }); },
+      onNeedReload() { publish({ needRefresh: true }); },
       onRegisteredSW(_url, registration) {
         if (registration?.active && navigator.serviceWorker.controller) publish({ offlineReady: true });
-        if (registration?.waiting) publish({ needRefresh: true });
       },
       onRegisterError(error) { publish({ error: errorMessage(error) }); },
     });
@@ -78,19 +76,7 @@ export function useInstall() {
     }
   }, []);
 
-  const updateApp = useCallback(async () => {
-    if (!updateServiceWorker) return false;
-    try {
-      publish({ error: null });
-      await updateServiceWorker(true);
-      return true;
-    } catch (error) {
-      publish({ error: errorMessage(error) });
-      return false;
-    }
-  }, []);
-
-  return { ...current, install, updateApp };
+  return { ...current, install };
 }
 
 export default useInstall;

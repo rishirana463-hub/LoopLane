@@ -36,7 +36,7 @@ function nextDay(value) {
   return localDate(date);
 }
 
-export function createProgress(now = Date.now()) {
+export function createProgress() {
   return {
     version: VERSION,
     totalXP: 0,

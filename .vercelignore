@@ -1,6 +1,8 @@
 android/
 work/
 outputs/
+output/
+looplane-backup*/
 graphify-out/
 .git/
 .env*

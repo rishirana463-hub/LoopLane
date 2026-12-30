@@ -9,6 +9,9 @@ dist/
 # Local work, generated downloads, and private operational records
 work/
 outputs/
+output/
+graphify-out/
+looplane-backup*/
 DEPLOY.md
 DEPLOYMENT_STATUS.md
 TEST_REPORT.md
