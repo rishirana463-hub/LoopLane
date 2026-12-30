@@ -39,6 +39,6 @@ test('share cards reference the canonical public PNG with correct dimensions and
   assert.equal(png.readUInt32BE(20), 630);
 });
 
-test('the browser chrome uses the original purple canvas theme', () => {
-  assert.equal(meta('theme-color'), '#19172e');
+test('the browser chrome uses the notebook paper color', () => {
+  assert.equal(meta('theme-color'), '#fbf6e9');
 });

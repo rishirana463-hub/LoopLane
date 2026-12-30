@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <title>Looplane</title>
-  <rect width="512" height="512" rx="118" fill="#faf8f3"/>
-  <ellipse cx="256" cy="256" rx="160" ry="104" transform="rotate(-35 256 256)" stroke="#6845db" stroke-width="32"/>
-  <path d="m232 226-34 30 34 30m48-60 34 30-34 30" stroke="#6845db" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="383" cy="194" r="34" fill="#faf8f3"/>
-  <circle cx="383" cy="194" r="26" fill="#eb765e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" stroke="#292435" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M17 16Q11 3 6 6M31 13Q32 2 40 3M9 28L3 25M11 37L4 40M43 21L48 16M45 32L50 34M29 45L33 49"/>
+<path d="M10 34C3 7 35 4 43 22C55 44 19 60 10 34Z" fill="#ffdc52"/>
+<path d="M12 37C6 29 3 17 19 12Q34 5 41 19Q32 33 12 37Z" fill="#292435"/>
+<path d="M31 31L37 43"/>
+<path d="M14 27C7 18 20 11 23 20C19 12 30 7 34 17C40 27 18 36 14 27Z" fill="#fffdf6" stroke="none"/>
+<path d="M18 22L19 24M28 18L29 20M24 39L25 40M39 30L40 31" stroke-width="4"/>
 </svg>
